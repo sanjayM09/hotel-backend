@@ -1,38 +1,30 @@
-# Use an official Maven image as a base image
-FROM maven:3.8.4-openjdk-11-slim
+# Stage 1: Build the application
+FROM maven:3.8.4-openjdk-17 AS build
 
-# Set the working directory to the project root
+# Set the working directory
 WORKDIR /app
 
-# Copy the source code to the container
-COPY . /app
+# Copy the pom.xml and download dependencies
+COPY pom.xml .
+RUN mvn dependency:go-offline -B
 
-# Build the application with Maven
-RUN mvn clean install
+# Copy the source code
+COPY src ./src
 
-# Specify the command to run on container start
-CMD ["java", "-jar", "target/hotel-0.0.1-SNAPSHOT.jar"]
+# Build the application
+RUN mvn package -DskipTests
 
-# # Stage 1: Build the application with Maven
-# FROM maven:3.8.4-openjdk-11-slim AS builder
+# Stage 2: Create the final image
+FROM eclipse-temurin:17-jre-alpine
 
-# WORKDIR /app
+# Set the working directory
+WORKDIR /app
 
-# # Copy only the POM file first to leverage Docker caching
-# COPY pom.xml .
+# Copy the JAR file from the build stage
+COPY --from=build /app/target/*.jar app.jar
 
-# # Download the dependencies and build the application
-# RUN mvn dependency:go-offline
-# RUN mvn package -DskipTests
+# Expose the port the application runs on
+EXPOSE 8060
 
-# # Stage 2: Create a lightweight image with only the JAR file
-# FROM openjdk:11-jre-slim
-
-# WORKDIR /app
-
-# # Copy the built JAR file from the previous stage
-# COPY --from=builder /app/target/hotel-0.0.1-SNAPSHOT.jar .
-
-# # Specify the command to run on container start
-# CMD ["java", "-jar", "hotel-0.0.1-SNAPSHOT.jar"]
-
+# Run the application
+ENTRYPOINT ["java", "-jar", "app.jar"]

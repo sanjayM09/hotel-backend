@@ -87,4 +87,11 @@ public class EmployeeController {
 	public Map<String, Object> getAllMemberDetailsByMemberId1(@PathVariable Long employee_id) {
 		return employeeRepository.AllEmployeeID(employee_id);
 	}
+	
+	@DeleteMapping("/employee/delete/{employeeId}")
+	public ResponseEntity<?> deletedAppointment(@PathVariable("employeeId") Long employeeId) {
+		employeeService .deleteById(employeeId);
+		return ResponseEntity.ok("Employee deleted successfully");
+	}
+	
 }

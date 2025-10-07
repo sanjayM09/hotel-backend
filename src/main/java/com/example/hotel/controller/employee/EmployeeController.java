@@ -89,7 +89,7 @@ public class EmployeeController {
 	}
 	
 	@DeleteMapping("/employee/delete/{employeeId}")
-	public ResponseEntity<?> deletedAppointment(@PathVariable("employeeId") Long employeeId) {
+	public ResponseEntity<?> deletedemployee(@PathVariable("employeeId") Long employeeId) {
 		employeeService .deleteById(employeeId);
 		return ResponseEntity.ok("Employee deleted successfully");
 	}

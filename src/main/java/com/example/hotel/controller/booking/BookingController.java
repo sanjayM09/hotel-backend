@@ -7,6 +7,7 @@ import java.sql.Time;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -189,6 +190,112 @@ public class BookingController {
 		}
 	}
 
+	
+	@GetMapping("/booking/view1")
+	public ResponseEntity<Object> getAllBooking1(@RequestParam(required = true) String booking) {
+		if ("view".equals(booking)) {
+			List<Map<String, Object>> bookingList = new ArrayList<>();
+			List<Map<String, Object>> bookingRole = bookingService.getAllBookingDetails();
+			Map<String, Map<String, List<Map<String, Object>>>> bookingGroupMap = bookingRole.stream()
+					.collect(Collectors.groupingBy(action -> action.get("booking_id").toString(),
+							(Collectors.groupingBy(action -> action.get("room_number_id").toString()))));
+
+			for (Entry<String, Map<String, List<Map<String, Object>>>> bookingLoop : bookingGroupMap.entrySet()) {
+				Map<String, Object> bookingMap = new HashMap<>();
+				bookingMap.put("bookingId", Long.parseLong(bookingLoop.getKey()));
+				List<Map<String, Object>> roomNumberList = new ArrayList<>();
+				for (Entry<String, List<Map<String, Object>>> roomListLoop : bookingLoop.getValue().entrySet()) {
+if ("2-floor".equals(roomListLoop.getValue().get(0).get("purpose"))) {
+	continue;
+	
+}
+					Map<String, Object> roomNumberMap = new HashMap<>();
+					roomNumberMap.put("roomNumberId", roomListLoop.getKey());
+					roomNumberMap.put("roomNo", roomListLoop.getValue().get(0).get("room_no"));
+
+					bookingMap.put("balance", roomListLoop.getValue().get(0).get("balance"));
+					bookingMap.put("bookingDate", roomListLoop.getValue().get(0).get("booking_date"));
+					bookingMap.put("children", roomListLoop.getValue().get(0).get("children"));
+					bookingMap.put("customerId", roomListLoop.getValue().get(0).get("customer_id"));
+					bookingMap.put("date", roomListLoop.getValue().get(0).get("date"));
+					bookingMap.put("extraBeds", roomListLoop.getValue().get(0).get("extra_bebs"));
+					bookingMap.put("givenAmount", roomListLoop.getValue().get(0).get("given_amount"));
+					bookingMap.put("men", roomListLoop.getValue().get(0).get("men"));
+					bookingMap.put("extraBedAmount", roomListLoop.getValue().get(0).get("extra_bed_amount"));
+					bookingMap.put("noOfDays", roomListLoop.getValue().get(0).get("no_of_days"));
+					bookingMap.put("noOfPerson", roomListLoop.getValue().get(0).get("no_of_person"));
+					bookingMap.put("paymentType", roomListLoop.getValue().get(0).get("payment_type"));
+					bookingMap.put("purposeOfStayId", roomListLoop.getValue().get(0).get("purpose_of_stay_id"));
+					bookingMap.put("totalAmount", roomListLoop.getValue().get(0).get("total_amount"));
+					bookingMap.put("women", roomListLoop.getValue().get(0).get("women"));
+					bookingMap.put("purpose", roomListLoop.getValue().get(0).get("purpose"));
+					bookingMap.put("address", roomListLoop.getValue().get(0).get("address"));
+					bookingMap.put("email", roomListLoop.getValue().get(0).get("email"));
+					bookingMap.put("name", roomListLoop.getValue().get(0).get("name"));
+					bookingMap.put("number", roomListLoop.getValue().get(0).get("number"));
+					bookingMap.put("vacate", roomListLoop.getValue().get(0).get("vacate"));
+					bookingMap.put("statusType", roomListLoop.getValue().get(0).get("status_type"));
+
+					roomNumberList.add(roomNumberMap);
+				}
+				bookingMap.put("roomNumberDetails", roomNumberList);
+				bookingList.add(bookingMap);
+			}
+
+			return ResponseEntity.ok(bookingList);
+		} else {
+			String errorMessage = "Invalid value for 'accessories'. Expected 'brand'.";
+			return ResponseEntity.badRequest().body(errorMessage);
+		}
+	}
+	@GetMapping("/op")
+	public ResponseEntity<?> gerlist() {
+		
+		try {
+			
+	
+		List<Map<String, Object>> firstList = new ArrayList<>();
+
+		List<Map<String, Object>> servicemethod = bookingService.getAllBookingDetails();
+
+		Map<String, Map<String, List<Map<String, Object>>>> firstgroups = servicemethod.stream()
+				.collect(Collectors.groupingBy(a -> a.get("booking_id").toString(),
+						(Collectors.groupingBy(a -> a.get("room_number_id").toString()))));
+
+		for (Entry<String, Map<String, List<Map<String, Object>>>> firstLoop : firstgroups.entrySet()) {
+			Map<String, Object> firstmap = new HashMap<>();
+			firstmap.put("bookingId", Long.parseLong(firstLoop.getKey()));
+			List<Map<String, Object>> secontList = new ArrayList<Map<String, Object>>();
+
+			for (Entry<String, List<Map<String, Object>>> secountLoop : firstLoop.getValue().entrySet()) {
+
+				Map<String, Object> semap = new HashMap<>();
+				semap.put("ffff", secountLoop.getKey());
+				semap.put("dvsdb", secountLoop.getValue().get(0).get("room_no"));
+				semap.put("jndd", secountLoop.getValue().get(0).get("room_id"));
+
+				firstmap.put("ffffff", secountLoop.getValue().get(0).get("balance"));
+
+				secontList.add(semap);
+			}
+			firstmap.put("listvalues", secontList);
+			firstList.add(firstmap);
+
+		}
+
+		return ResponseEntity.ok(firstList);
+	}
+		
+	catch(Exception e) {
+		Map<String, Object>respons=new HashMap<String, Object>();
+		respons.put("error", 500);
+		respons.put("message", e.getMessage());
+		
+	return	ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(respons);
+	}
+		
+	}
+
 	@GetMapping("/booking/vacate/view")
 	public ResponseEntity<Object> getAllBookingDetailsByVacateFalse(@RequestParam(required = true) String booking) {
 		if ("view".equals(booking)) {
@@ -353,7 +460,6 @@ public class BookingController {
 
 	}
 
-	
 	@GetMapping("/customerBalance/detail/view")
 	public ResponseEntity<?> getBalanceDetails(@RequestParam(required = true) String customer) {
 		try {

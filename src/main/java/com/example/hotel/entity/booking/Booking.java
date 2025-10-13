@@ -40,9 +40,10 @@ public class Booking {
 	private boolean vacate;
 	private String statusType;
 
-	@OneToMany(cascade = CascadeType.ALL)
+	@OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
 	@JoinColumn(name = "bookingId", referencedColumnName = "bookingId")
 	private List<RoomNumberList> roomNumberDetails;
+
 
 	public Date getReleivingDate() {
 		return releivingDate;
